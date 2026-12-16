@@ -1,0 +1,18 @@
+# Never commit heavy binaries or signing secrets into git history;
+# upload compiled binaries as GitHub Release assets instead.
+*.apk
+*.aab
+*.exe
+*.msi
+*.dmg
+*.AppImage
+*.blockmap
+*.jks
+*.keystore
+*.p12
+*.pfx
+.env
+.env.*
+staging/
+.DS_Store
+Thumbs.db

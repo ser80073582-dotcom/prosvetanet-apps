@@ -1,0 +1,9 @@
+# ProsvetaNet v1.0.5 — SHA-256 Checksums (2026-12-16)
+d5476da4b3bef8ae88c687acece61ecdd21a468172f93b049a7e73c8fd7af6d3  ProsvetaNet-Android-1.0.5.apk
+bb871760fcf009ad4177b9ae8521b652e696ab850e92db749f5fc42b8c6b248a  ProsvetaNet-Setup-1.0.5.exe
+c63da401a885dc211f3e9f2cc5cbfca1da9e61110cc3c951a02631814b3ea573  ProsvetaNet-TV-1.0.5.apk
+
+# Embedded upstream network cores (unmodified)
+# xray.exe (XTLS/Xray-core 26.10.29 windows/amd64):   07a332b714a3c0eee047a22a9c0ea749b64df33e4e1ff6d28a8c7f9ef943ce10
+# wintun.dll (WireGuard LLC signed):                 e5da8447dc2c320edc0fc52fa01885c103de8c118481f683643cacc3220dafce
+# libv2ray.aar (AndroidLibXrayLite Xray-core 26):    228e169a49c44a7f49474c8eff900201c035f2e1abe16088dfeeaee491544d20
