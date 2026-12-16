@@ -1,0 +1,16 @@
+# ProsvetaNet v1.0.7 — SHA-256 Checksums (2026-12-16)
+b217eff10cde11c3ae8c55e135eca5c5c00617a368b03c44edb18789aeb0415f  ProsvetaNet-Android-1.0.7.apk
+c5514a476df6601f9bd76cae97b40c195acc8feae1e5bfeca5949c9cbd422e71  ProsvetaNet-Setup-1.0.7.exe
+ce57f853d5d62cc9a8276f4a3cc591b44432d89940f56b2cb079e4c041d16cc6  ProsvetaNet-1.0.7-mac-arm64.dmg
+317f3de9ec33cdb5c4e69029165bc6151b33b3f297765c4f2d57278efb3fa1f2  ProsvetaNet-1.0.7-mac-x64.dmg
+812bc71be8b3feb3535f9b64b8c610f81615d9df9f946d9630836d0d9dd97343  ProsvetaNet-1.0.7-linux-x86_64.AppImage
+8dc58c99b7cc1ed103d3d1cbf6c66247f13c99971240d13abe23d1b572c136b8  ProsvetaNet-1.0.7-linux-amd64.deb
+e87591dc753d5e65203d2f70693aebf324998d6831c3cfe7db4c5dc016d309af  ProsvetaNet-TV-1.0.6.apk
+
+# Embedded upstream network cores (unmodified)
+# xray.exe (XTLS/Xray-core 26.10.29 windows/amd64):     07a332b714a3c0eee047a22a9c0ea749b64df33e4e1ff6d28a8c7f9ef943ce10
+# wintun.dll (WireGuard LLC signed):                   e5da8447dc2c320edc0fc52fa01885c103de8c118481f683643cacc3220dafce
+# xray (XTLS/Xray-core 26.11.9 darwin/arm64):          1b2d5ebe3a4c332203db24b81a052c6d6688a7f80705090f031b7416013ee1b2
+# xray (XTLS/Xray-core 26.11.9 darwin/amd64):          e0421c5877c4819f672b5bc56e553502a4e14efcc17ec88691240a5d7f52cc31
+# xray (XTLS/Xray-core 26.11.9 linux/amd64):           e87bce586acdb9136aa5b1f1d9c8db9f1ea1d145b6d86368c7f6f662f9f6a66d
+# libv2ray.aar (AndroidLibXrayLite Xray-core 26):      228e169a49c44a7f49474c8eff900201c035f2e1abe16088dfeeaee491544d20
