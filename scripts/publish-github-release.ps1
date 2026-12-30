@@ -1,33 +1,71 @@
 ﻿<#
 .SYNOPSIS
-  Publishes a verified ProsvetaNet release (Android + Windows + Android TV + SHA256SUMS.txt) to GitHub Releases.
+  Publishes a verified multi-platform ProsvetaNet release (all 7 artifacts + SHA256SUMS.txt) to GitHub Releases.
+  Supports independent platform versions (Desktop Windows, macOS/Linux, Android, Android TV).
 .EXAMPLE
-  .\scripts\publish-github-release.ps1 -Version "1.0.5"
+  .\scripts\publish-github-release.ps1 -Tag "v1.1.16" -DesktopVersion "1.1.16" -AndroidVersion "1.1.17" -TvVersion "1.1.10" -MacLinuxVersion "1.1.15" -MacLinuxDir "C:\path\to\ci-artifacts"
 #>
 param(
     [Parameter(Mandatory = $true)]
-    [string]$Version,
-    [string]$Repo = ""
+    [string]$Tag,
+    [string]$DesktopVersion = "",
+    [string]$AndroidVersion = "",
+    [string]$TvVersion = "",
+    [string]$MacLinuxVersion = "",
+    [string]$MacLinuxDir = "",
+    [string]$NotesFile = "",
+    [string]$Repo = "",
+    [switch]$AllowPartialMacLinux
 )
 
 $ErrorActionPreference = "Stop"
-$tag = "v$Version"
+if (-not $Tag.StartsWith("v")) { $Tag = "v$Tag" }
+$bareTag = $Tag.TrimStart("v")
+
+if (-not $DesktopVersion)  { $DesktopVersion = $bareTag }
+if (-not $AndroidVersion)  { $AndroidVersion = $bareTag }
+if (-not $TvVersion)       { $TvVersion = $bareTag }
+if (-not $MacLinuxVersion) { $MacLinuxVersion = $DesktopVersion }
+
 $repoRoot = Split-Path -Parent $PSScriptRoot
-$scratch = Split-Path -Parent $repoRoot
+$scratch  = Split-Path -Parent $repoRoot
+if (-not $MacLinuxDir) { $MacLinuxDir = Join-Path $repoRoot "staging\$Tag" }
 
-$androidApk = Join-Path $scratch "prosvetanet-android\dist\ProsvetaNet-Android-$Version.apk"
-$desktopExe = Join-Path $scratch "prosvetanet-desktop\dist\ProsvetaNet-Setup-$Version.exe"
-$tvApk      = Join-Path $scratch "prosvetanet-tv\dist\ProsvetaNet-TV-$Version.apk"
+$desktopExe = Join-Path $scratch "prosvetanet-desktop\dist\ProsvetaNet-Setup-$DesktopVersion.exe"
+$androidApk = Join-Path $scratch "prosvetanet-android\dist\ProsvetaNet-Android-$AndroidVersion.apk"
+$tvApk      = Join-Path $scratch "prosvetanet-tv\dist\ProsvetaNet-TV-$TvVersion.apk"
 
-foreach ($f in @($androidApk, $desktopExe, $tvApk)) {
-    if (-not (Test-Path $f)) { throw "Missing release artifact: $f" }
+$macArmDmg  = Join-Path $MacLinuxDir "ProsvetaNet-$MacLinuxVersion-mac-arm64.dmg"
+$macX64Dmg  = Join-Path $MacLinuxDir "ProsvetaNet-$MacLinuxVersion-mac-x64.dmg"
+$linAppImg  = Join-Path $MacLinuxDir "ProsvetaNet-$MacLinuxVersion-linux-x86_64.AppImage"
+$linDeb     = Join-Path $MacLinuxDir "ProsvetaNet-$MacLinuxVersion-linux-amd64.deb"
+
+foreach ($f in @($desktopExe, $androidApk, $tvApk)) {
+    if (-not (Test-Path $f)) { throw "Missing required core artifact: $f" }
 }
 
-# Verify APK v2 signatures before uploading (uses ANDROID_HOME or PATH)
+$macLinuxFiles = @($macArmDmg, $macX64Dmg, $linAppImg, $linDeb)
+$presentMacLinux = @()
+foreach ($f in $macLinuxFiles) {
+    if (Test-Path $f) {
+        $presentMacLinux += $f
+    } elseif (-not $AllowPartialMacLinux) {
+        throw "Missing macOS/Linux artifact: $f (pass -MacLinuxDir or -AllowPartialMacLinux if publishing Windows/Android/TV only)"
+    } else {
+        Write-Warning "Skipping absent macOS/Linux artifact: $f"
+    }
+}
+
+$allAssets = @($desktopExe) + $presentMacLinux + @($androidApk, $tvApk)
+
+# Verify APK v2 signatures before uploading
 $apksigner = $null
-if ($env:ANDROID_HOME) {
-    $apksigner = Get-ChildItem (Join-Path $env:ANDROID_HOME "build-tools\*\apksigner.bat") -ErrorAction SilentlyContinue |
-        Sort-Object FullName -Descending | Select-Object -First 1
+foreach ($sdkRoot in @($env:ANDROID_HOME, $env:ANDROID_SDK_ROOT, "C:\Users\user\.gemini\antigravity\tools\android-sdk")) {
+    if ($sdkRoot -and (Test-Path $sdkRoot)) {
+        $apksigner = Get-ChildItem (Join-Path $sdkRoot "build-tools\*\apksigner.bat") -ErrorAction SilentlyContinue |
+            Sort-Object FullName -Descending | Select-Object -First 1
+        if ($apksigner) { break }
+    }
 }
 if (-not $apksigner) {
     $cmd = Get-Command apksigner -ErrorAction SilentlyContinue
@@ -39,24 +77,32 @@ if ($apksigner) {
         if ($LASTEXITCODE -ne 0) { throw "APK signature verification failed: $apk" }
     }
     Write-Host "APK v2 signatures verified OK"
+} else {
+    Write-Warning "apksigner not found — skipped signature pre-check"
 }
 
-# Generate fresh SHA256SUMS.txt
-$stagingDir = Join-Path $repoRoot "staging\$tag"
-New-Item -ItemType Directory -Force -Path $stagingDir | Out-Null
-$sumsPath = Join-Path $stagingDir "SHA256SUMS.txt"
+# Generate fresh SHA256SUMS.txt across all assets being published
+$checksumsDir = Join-Path $repoRoot "checksums"
+New-Item -ItemType Directory -Force -Path $checksumsDir | Out-Null
+$sumsPath = Join-Path $checksumsDir "SHA256SUMS.txt"
 
-$lines = @("# ProsvetaNet $tag — SHA-256 Checksums ($(Get-Date -Format 'yyyy-MM-dd'))")
-foreach ($f in @($androidApk, $desktopExe, $tvApk)) {
+$lines = @()
+foreach ($f in $allAssets) {
     $item = Get-Item $f
     $hash = (Get-FileHash $item.FullName -Algorithm SHA256).Hash.ToLower()
     $lines += "$hash  $($item.Name)"
 }
 [System.IO.File]::WriteAllLines($sumsPath, $lines, [System.Text.UTF8Encoding]::new($false))
-Copy-Item $sumsPath (Join-Path $repoRoot "checksums\$tag-SHA256SUMS.txt") -Force
+Copy-Item $sumsPath (Join-Path $checksumsDir "$Tag-SHA256SUMS.txt") -Force
 
-$notesFile = Join-Path $repoRoot "release-notes\$tag.md"
-if (-not (Test-Path $notesFile)) { throw "Missing release notes: $notesFile" }
+if (-not $NotesFile) {
+    $candidateNotes = Join-Path $repoRoot "release-notes\$Tag.md"
+    if (Test-Path $candidateNotes) {
+        $NotesFile = $candidateNotes
+    } else {
+        $NotesFile = Join-Path $repoRoot "CHANGELOG.md"
+    }
+}
 
 $ghExe = $null
 $ghCmd = Get-Command gh -ErrorAction SilentlyContinue
@@ -70,16 +116,16 @@ if (-not $ghExe) {
 }
 
 $repoArgs = if ($Repo) { @("--repo", $Repo) } else { @() }
+$uploadArgs = @()
+$uploadArgs += $allAssets
+$uploadArgs += $sumsPath
 
-& $ghExe release create $tag `
-    $androidApk `
-    $desktopExe `
-    $tvApk `
-    $sumsPath `
-    --title "ProsvetaNet $tag" `
-    --notes-file $notesFile `
+& $ghExe release create $Tag `
+    @uploadArgs `
+    --title "ProsvetaNet $Tag (Win $DesktopVersion / Android $AndroidVersion / TV $TvVersion)" `
+    --notes-file $NotesFile `
     --latest `
     @repoArgs
 
 if ($LASTEXITCODE -ne 0) { throw "gh release create failed" }
-Write-Host "Published GitHub Release $tag successfully!"
+Write-Host ("Published GitHub Release {0} ({1} artifacts + SHA256SUMS.txt) successfully!" -f $Tag, $allAssets.Count)
