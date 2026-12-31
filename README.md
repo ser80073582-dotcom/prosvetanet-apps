@@ -6,15 +6,15 @@
 
 ---
 
-## Актуальные версии (2026-12-30)
+## Актуальные версии (2026-12-31)
 
 Все файлы сборок и контрольные суммы публикуются в разделе **[Releases](https://github.com/ser80073582-dotcom/prosvetanet-apps/releases/latest)**.
 
 | Платформа | Файл | Версия | Размер |
 |---|---|---|---|
-| **Android** (смартфоны, планшеты, автомагнитолы, Android 7.0+) | `ProsvetaNet-Android-1.1.18.apk` | `1.1.18` | 25.5 МБ |
-| **Windows** (Windows 10/11 64-bit, установщик) | `ProsvetaNet-Setup-1.1.17.exe` | `1.1.17` | 90.7 МБ |
-| **Android TV** (Google TV, Яндекс ТВ, приставки, Android 7.0+) | `ProsvetaNet-TV-1.1.11.apk` | `1.1.11` | 24.9 МБ |
+| **Android** (смартфоны, планшеты, автомагнитолы, Android 7.0+) | `ProsvetaNet-Android-1.1.20.apk` | `1.1.20` | 25.6 МБ |
+| **Windows** (Windows 10/11 64-bit, установщик) | `ProsvetaNet-Setup-1.1.18.exe` | `1.1.18` | 90.7 МБ |
+| **Android TV** (Google TV, Яндекс ТВ, приставки, Android 7.0+) | `ProsvetaNet-TV-1.1.12.apk` | `1.1.12` | 24.9 МБ |
 | **macOS · Apple Silicon** (M1 / M2 / M3 / M4) | `ProsvetaNet-1.1.15-mac-arm64.dmg` | `1.1.15` | CI |
 | **macOS · Intel** (x64) | `ProsvetaNet-1.1.15-mac-x64.dmg` | `1.1.15` | CI |
 | **Linux · AppImage** (универсальный x64, включая SteamOS) | `ProsvetaNet-1.1.15-linux-x86_64.AppImage` | `1.1.15` | CI |
@@ -58,7 +58,7 @@
 
 ```powershell
 # Windows (PowerShell)
-Get-FileHash .\ProsvetaNet-Setup-1.1.17.exe -Algorithm SHA256
+Get-FileHash .\ProsvetaNet-Setup-1.1.18.exe -Algorithm SHA256
 ```
 ```bash
 # macOS / Linux
@@ -67,10 +67,10 @@ sha256sum ProsvetaNet-1.1.15-linux-x86_64.AppImage
 ```
 
 Актуальные контрольные суммы:
-- `ProsvetaNet-Setup-1.1.17.exe`: `0402ab4957335a94334810d11c6ec4cde85fab40840bd86e6171ecb6dd60d570`
+- `ProsvetaNet-Setup-1.1.18.exe`: `4ecc26929eb816d9f45845ba43ab099cbaf159210c8c5a54ce738fbc38e7e868`
 - `ProsvetaNet-1.1.15-mac-arm64.dmg`: `ea568d0963d0b284a92d072360a286cb061d78019ff8df605c0c6628c134896e`
 - `ProsvetaNet-1.1.15-mac-x64.dmg`: `37f9961b873e6747da28fd6f0384676277764d0c9fd16b3b16111ea2e6564bf4`
 - `ProsvetaNet-1.1.15-linux-x86_64.AppImage`: `5dcdaa29ea623957a8cdfaa00d031a7a3320393ed3113238e512936ec649ce94`
 - `ProsvetaNet-1.1.15-linux-amd64.deb`: `9094133e3cf1e00bc6ffcbedb3ea57ce878dbc3bf5ab3e8f4d8ded7ce075bb79`
-- `ProsvetaNet-Android-1.1.18.apk`: `3e528141cd6bd46942f573a9aff315e00b7243b5a5d91973fc23ecd8acad4bd9`
-- `ProsvetaNet-TV-1.1.11.apk`: `598ab3115c3591e4b2f395b7fe1e0d9143e28d52869c5b9bfd00182b6d81e8e6`
+- `ProsvetaNet-Android-1.1.20.apk`: `419b88d2cf6f22661b26225161ee5ce9a33ccec23619f9192baadcb071720af8`
+- `ProsvetaNet-TV-1.1.12.apk`: `81bd63e93c3151f35a9317352c5d32daa4289a3e1b554a422ef2fe7e08b7df50`
